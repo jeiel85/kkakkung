@@ -198,7 +198,8 @@ private fun Play(peeking: Peeking, sound: Sound, soundOn: Boolean, setSound: () 
         // The table as a screen reader meets it: the cards together, and every card by its row and column, with its picture once it is up.
         val found = if (version >= 0) pairs - peeking.left else 0
         val saying = if (finished) "${deck.number}번째 판, 짝 ${pairs}쌍을 모두 찾았어요" else "${deck.number}번째 판, 짝 ${pairs}쌍 가운데 ${found}쌍을 찾았어요"
-        lay.all.let { m -> Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(m.left.roundToInt(), m.top.roundToInt()) }.size((m.width / px).dp, (m.height / px).dp).semantics { contentDescription = saying }) }
+        // Once the deck is finished the cards have moved up above the panel, and what tells of them goes with them.
+        (if (finished && above != null) above else lay).all.let { m -> Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(m.left.roundToInt(), m.top.roundToInt()) }.size((m.width / px).dp, (m.height / px).dp).semantics { contentDescription = saying }) }
         if (version >= 0 && !finished) {
             val spot = lay.card * .8f
             for (c in 0 until cards) {
@@ -206,8 +207,8 @@ private fun Play(peeking: Peeking, sound: Sound, soundOn: Boolean, setSound: () 
                 val words = "${c / deck.wide + 1}행 ${c % deck.wide + 1}열 카드, " + if (gone) "짝 찾음, $name" else if (up(c)) "열림, $name" else "덮임"
                 Box(Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset((lay.middle(c).x - spot / 2).roundToInt(), (lay.middle(c).y - spot / 2).roundToInt()) }.size((spot / px).dp).semantics {
                     contentDescription = words
-                    // A card found with its partner has nothing left to do.
-                    if (!gone) onClick("뒤집기") { turn(c); true }
+                    // A card found with its partner has nothing left to do, and neither has the one that is up alone: only a card that is down, or one of two about to go down, can be turned.
+                    if (!gone && c != peeking.open) onClick("뒤집기") { turn(c); true }
                 })
             }
         }
