@@ -107,8 +107,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() { sound.release(); super.onDestroy() }
 }
 
-private val WORDS = listOf("본 것은 어딘가에 남아 있어요.", "천천히 뒤집어도 짝은 기다려 줘요.", "한 번 본 그림은 다시 만나요.", "잊어도 괜찮아요. 다시 보면 돼요.", "오늘도 짝을 다 찾아 줬어요.")
-
 private class Mote(var at: Offset, val speed: Offset, var life: Float, val size: Float, val beat: Float, val hue: Int)
 
 @Composable
@@ -230,7 +228,7 @@ private fun Play(peeking: Peeking, sound: Sound, soundOn: Boolean, setSound: () 
         AnimatedVisibility(finished, Modifier.align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter).padding(top = if (h / px >= 320) (top / px).dp else 0.dp).fillMaxWidth(side), enter = slideInVertically { it / 2 } + fadeIn()) {
             Column(Modifier.onSizeChanged { panel = it.height }.verticalScroll(rememberScrollState()).background(table.ground.copy(alpha = .94f)).padding(24.dp)) {
                 Text("짝 ${pairs}쌍을\n모두 찾았어요", color = table.ink, fontSize = 30.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-                Text("${peeking.turns}번 뒤집어 찾았어요. " + WORDS[deck.number % WORDS.size], Modifier.padding(top = 8.dp, bottom = 20.dp), color = table.ink, fontSize = 16.sp)
+                Text("${peeking.turns}번 뒤집어 찾았어요.", Modifier.padding(top = 8.dp, bottom = 20.dp), color = table.ink, fontSize = 16.sp)
                 Button(next, Modifier.widthIn(max = 360.dp).fillMaxWidth().height(56.dp), shape = RoundedCornerShape(28.dp), colors = ButtonDefaults.buttonColors(table.ink, table.ground)) { Text("다음 판으로", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
             }
         }
